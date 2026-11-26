@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class GarbageControllerTest {
+class GarbageCollectorTest {
     private final List<IValue> symTable = List.of(
             new RefValue(3, new IntType()),
             new RefValue(2, new RefType(new IntType()))

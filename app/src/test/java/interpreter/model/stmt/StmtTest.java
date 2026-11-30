@@ -13,6 +13,8 @@ import interpreter.model.value.IntValue;
 import interpreter.model.value.IValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import interpreter.model.type.StringType;
+import interpreter.model.value.StringValue;
 
 import java.awt.print.PrinterGraphics;
 import java.lang.ref.PhantomReference;
@@ -42,7 +44,7 @@ class StmtTest {
 
     @Test
     void testCompStmtPushesInCorrectOrder() throws MyException {
-        IStmt s1 = new NopStmt();
+        IStmt s1 = new VarDeclStmt("v", new IntType());
         IStmt s2 = new NopStmt();
         IStmt comp = new CompStmt(s1,s2);
 
@@ -142,5 +144,11 @@ class StmtTest {
         IStmt nopStmt = new NopStmt();
         nopStmt.execute(state);
         assertTrue(exeStack.isEmpty());
+    }
+
+    @Test
+    void stringVariableGetsTheEmptyStringAsDefault() throws MyException {
+        new VarDeclStmt("s", new StringType()).execute(state);
+        assertEquals(new StringValue(""), symTable.lookup("s"));
     }
 }

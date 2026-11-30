@@ -97,4 +97,36 @@ class FileStmtTest {
             } catch (Exception ignored) {}
         });
     }
+
+    @Test
+    void openingANonStringThrows() {
+        ValueExp number = new ValueExp(new IntValue(1));
+        assertThrows(StatementException.class, () -> new OpenRFileStmt(number).execute(state));
+    }
+
+    @Test
+    void readingFromAFileThatIsNotOpenThrows() {
+        assertThrows(StatementException.class, () -> new ReadFileStmt(file, "x").execute(state));
+    }
+
+    @Test
+    void readingANonIntegerLineThrows() throws Exception {
+        Path bad = dir.resolve("bad.in");
+        Files.writeString(bad, "abc\n");
+        ValueExp badFile = new ValueExp(new StringValue(bad.toString()));
+        new OpenRFileStmt(badFile).execute(state);
+        assertThrows(StatementException.class, () -> new ReadFileStmt(badFile, "x").execute(state));
+    }
+
+    @Test
+    void readingFromANonStringThrows() {
+        ValueExp number = new ValueExp(new IntValue(1));
+        assertThrows(StatementException.class, () -> new ReadFileStmt(number, "x").execute(state));
+    }
+
+    @Test
+    void closingANonStringThrows() {
+        ValueExp number = new ValueExp(new IntValue(1));
+        assertThrows(StatementException.class, () -> new CloseRFileStmt(number).execute(state));
+    }
 }

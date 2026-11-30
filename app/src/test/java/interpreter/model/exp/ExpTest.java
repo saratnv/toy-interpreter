@@ -1,13 +1,11 @@
-package interpreter.model;
+package interpreter.model.exp;
 
-import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.MyException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.adt.MyDictionary;
 import interpreter.model.adt.MyHeap;
-import interpreter.model.exp.*;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.IValue;
@@ -28,6 +26,7 @@ class ExpTest {
     @Test
     void testValueExp() throws MyException {
         IExp exp = new ValueExp(new IntValue(10));
+        assertEquals(new IntValue(10), exp.eval(symTable, heap));
     }
 
     @Test
@@ -37,7 +36,8 @@ class ExpTest {
         assertEquals(new IntValue(5), exp.eval(symTable, heap));
 
         IExp missing = new VarExp("b");
-        assertThrows(ADTException.class,() -> missing.eval(symTable, heap));
+        ExpressionException ex = assertThrows(ExpressionException.class, () -> missing.eval(symTable, heap));
+        assertEquals("variable b is not defined", ex.getMessage());
     }
 
     @Test
@@ -66,5 +66,21 @@ class ExpTest {
         IExp e2 = new ValueExp(new BoolValue(true));
         assertThrows(ExpressionException.class, () -> new ArithExp(ArithOp.ADD, e1, e2).eval(symTable, heap));
         assertThrows(ExpressionException.class, () -> new LogicExp(LogicOp.AND, e1, e2).eval(symTable, heap));
+    }
+
+    @Test
+    void andIsTrueOnlyWhenBothOperandsAreTrue() throws MyException {
+        IExp t = new ValueExp(new BoolValue(true));
+        IExp f = new ValueExp(new BoolValue(false));
+        assertEquals(new BoolValue(true), new LogicExp(LogicOp.AND, t, t).eval(symTable, heap));
+        assertEquals(new BoolValue(false), new LogicExp(LogicOp.AND, t, f).eval(symTable, heap));
+    }
+
+    @Test
+    void orIsFalseOnlyWhenBothOperandsAreFalse() throws MyException {
+        IExp t = new ValueExp(new BoolValue(true));
+        IExp f = new ValueExp(new BoolValue(false));
+        assertEquals(new BoolValue(true), new LogicExp(LogicOp.OR, f, t).eval(symTable, heap));
+        assertEquals(new BoolValue(false), new LogicExp(LogicOp.OR, f, f).eval(symTable, heap));
     }
 }

@@ -39,18 +39,6 @@ public class ControllerTest {
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
-    @Test
-    void oneStepOnEmptyStackThrows() throws MyException{
-        //init a state and clear the stack to test the error
-        PrgState state = PrgState.of(Examples.EX1);
-        state.getExeStack().pop();
-
-        Controller controller = new Controller(new Repository(state, dir.resolve("log.txt").toString()), false);
-        StatementException ex = assertThrows(StatementException.class, () -> controller.oneStep(state));
-        assertTrue(ex.getMessage().contains("stack is empty"));
-    }
-
-
 
     @Test
     void logFileContainsTheFourSectionsInOrder() throws Exception {

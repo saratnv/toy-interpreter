@@ -15,11 +15,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import interpreter.model.type.StringType;
 import interpreter.model.value.StringValue;
+import java.util.Optional;
 
-import java.awt.print.PrinterGraphics;
-import java.lang.ref.PhantomReference;
-import java.sql.Statement;
-import java.util.Stack;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -150,5 +147,18 @@ class StmtTest {
     void stringVariableGetsTheEmptyStringAsDefault() throws MyException {
         new VarDeclStmt("s", new StringType()).execute(state);
         assertEquals(new StringValue(""), symTable.lookup("s"));
+    }
+
+    @Test
+    void a2StatementsReturnOptionalEmpty() throws MyException {
+        ValueExp five = new ValueExp(new IntValue(5));
+        ValueExp yes = new ValueExp(new BoolValue(true));
+
+        assertEquals(Optional.empty(), new NopStmt().execute(state));
+        assertEquals(Optional.empty(), new VarDeclStmt("v", new IntType()).execute(state));
+        assertEquals(Optional.empty(), new AssignStmt("v", five).execute(state));
+        assertEquals(Optional.empty(), new PrintStmt(five).execute(state));
+        assertEquals(Optional.empty(), new IfStmt(yes, new NopStmt(), new NopStmt()).execute(state));
+        assertEquals(Optional.empty(), new CompStmt(new NopStmt(), new NopStmt()).execute(state));
     }
 }

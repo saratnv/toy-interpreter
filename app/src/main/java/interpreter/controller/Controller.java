@@ -23,7 +23,7 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
+    public Optional<PrgState> oneStep(PrgState state) throws MyException {
         IStack<IStmt> stack = state.getExeStack();
         if(stack.isEmpty()){
             throw new StatementException("program state stack is empty");

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -139,5 +140,15 @@ class HeapStmtTest {
     void whileWithNonBooleanConditionThrows() {
         IStmt loop = new WhileStmt(new ValueExp(new IntValue(1)), new NopStmt());
         assertThrows(StatementException.class, () -> loop.execute(state));
+    }
+
+    @Test
+    void heapAndWhileStatementsReturnOptionalEmpty() throws MyException {
+        ValueExp twenty = new ValueExp(new IntValue(20));
+        ValueExp no = new ValueExp(new BoolValue(false));
+
+        assertEquals(Optional.empty(), new NewStmt("v", twenty).execute(state));
+        assertEquals(Optional.empty(), new WriteHeapStmt("v", twenty).execute(state));
+        assertEquals(Optional.empty(), new WhileStmt(no, new NopStmt()).execute(state));
     }
 }

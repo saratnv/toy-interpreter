@@ -6,10 +6,11 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
+import java.util.Optional;
 
 public record AssignStmt(String id, IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
         if (!symTable.isDefined(id)) {
             throw new StatementException("variable " + id + " was not declared");
@@ -22,7 +23,7 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
         }
 
         symTable.update(id, val);
-        return state;
+        return Optional.empty();
     }
 
     @Override

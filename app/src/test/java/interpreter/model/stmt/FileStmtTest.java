@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.sql.Statement;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -128,5 +129,12 @@ class FileStmtTest {
     void closingANonStringThrows() {
         ValueExp number = new ValueExp(new IntValue(1));
         assertThrows(StatementException.class, () -> new CloseRFileStmt(number).execute(state));
+    }
+
+    @Test
+    void fileStatementsReturnOptionalEmpty() throws MyException {
+        assertEquals(Optional.empty(), new OpenRFileStmt(file).execute(state));
+        assertEquals(Optional.empty(), new ReadFileStmt(file, "x").execute(state));
+        assertEquals(Optional.empty(), new CloseRFileStmt(file).execute(state));
     }
 }

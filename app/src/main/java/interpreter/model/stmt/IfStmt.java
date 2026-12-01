@@ -7,10 +7,12 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record IfStmt(IExp cond, IStmt thenStmt, IStmt elseStmt) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue val= cond.eval(state.getSymTable(), state.getHeap());
 
         if(!(val instanceof BoolValue(boolean b))){
@@ -23,7 +25,7 @@ public record IfStmt(IExp cond, IStmt thenStmt, IStmt elseStmt) implements IStmt
             state.getExeStack().push(elseStmt);
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

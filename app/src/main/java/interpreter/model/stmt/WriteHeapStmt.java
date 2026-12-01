@@ -7,9 +7,11 @@ import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
+import java.util.Optional;
+
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState prgState) throws MyException {
+    public Optional<PrgState> execute(PrgState prgState) throws MyException {
         var symTable = prgState.getSymTable();
         var heap = prgState.getHeap();
 
@@ -32,7 +34,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
         }
 
         heap.update(address, evaluated);
-        return prgState;
+        return Optional.empty();
     }
 
     @Override

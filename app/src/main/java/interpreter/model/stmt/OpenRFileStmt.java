@@ -26,7 +26,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
             var reader = new BufferedReader(new FileReader(fileName.val()));
             fileTable.put(fileName, reader);
         } catch (IOException e){
-            throw new StatementException("openRFile: cannot open" + fileName + ": " + e.getMessage());
+            throw new StatementException("openRFile: cannot open " + fileName + ": " + e.getMessage());
         }
 
         return state;

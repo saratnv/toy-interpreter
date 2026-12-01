@@ -50,12 +50,17 @@ public class PrgState {
         return heap;
     }
 
+    public void setFileTable(IDictionary<StringValue, BufferedReader> fileTable) {
+        this.fileTable = fileTable;
+    }
+
     @Override
     public String toString(){
         return "ExeStack: " + exeStack.toString() + "\n" +
                 "SymTable: " + symTable.toString() + "\n" +
-                "Out: " + out.toString() + "\n";
-
+                "Out: " + out.toString() + "\n" +
+                "FileTable: " + fileTable.toString() + "\n" +
+                "Heap: " + heap.toString() + "\n";
     }
 
     public String toLogString() {

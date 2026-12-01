@@ -32,7 +32,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
         }
 
         heap.update(address, evaluated);
-        return null;
+        return prgState;
     }
 
     @Override

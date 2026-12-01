@@ -12,7 +12,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
     public PrgState execute(PrgState state) throws MyException {
         IValue val = cond.eval(state.getSymTable(), state.getHeap());
         if(!(val instanceof BoolValue(boolean b))){
-            throw new StatementException("While condition is not a boolean.");
+            throw new StatementException("condition " + cond + " is not a boolean");
         }
 
         if (b){
@@ -20,11 +20,11 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
             state.getExeStack().push(body);
         }
 
-        return null;
+        return state;
     }
 
     @Override
     public String toString(){
-        return "while(" + cond + ") " + body;
+        return "(while (" + cond + ") " + body + ")";
     }
 }

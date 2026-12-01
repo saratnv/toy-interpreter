@@ -28,6 +28,6 @@ public record IfStmt(IExp cond, IStmt thenStmt, IStmt elseStmt) implements IStmt
 
     @Override
     public String toString(){
-        return "(if " + cond + " then " + thenStmt + " else " + elseStmt + ")";
+        return "(if (" + cond + ") then (" + thenStmt + ") else (" + elseStmt + "))";
     }
 }

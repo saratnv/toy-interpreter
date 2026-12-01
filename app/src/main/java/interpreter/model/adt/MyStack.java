@@ -34,8 +34,6 @@ public class MyStack<T> implements IStack<T> {
 
     @Override
     public java.util.List<T> toList(){
-        java.util.List<T> elements = new java.util.ArrayList<>(stack);
-        java.util.Collections.reverse(elements);
-        return elements;
+        return java.util.List.copyOf(stack);
     }
 }

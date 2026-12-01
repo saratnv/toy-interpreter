@@ -9,3 +9,8 @@ build
 
 log*.txt
 test_log.txt
+.idea/
+*.iml
+out/
+.vscode/
+.DS_Store

@@ -20,19 +20,18 @@ public class Main {
 
         menu.addCommand(new ExitCommand("0", "exit"));
 
-        menu.addCommand(new RunExampleCommand("1", "Run Example 1", makeController(Examples.EX1, "log1.txt")));
-        menu.addCommand(new RunExampleCommand("2", "Run Example 2", makeController(Examples.EX2, "log2.txt")));
-        menu.addCommand(new RunExampleCommand("3", "Run Example 3", makeController(Examples.EX3, "log3.txt")));
+        menu.addCommand(new RunExampleCommand("1", Examples.EX1.toString(), makeController(Examples.EX1, "log1.txt")));
+        menu.addCommand(new RunExampleCommand("2", Examples.EX2.toString(), makeController(Examples.EX2, "log2.txt")));
+        menu.addCommand(new RunExampleCommand("3", Examples.EX3.toString(), makeController(Examples.EX3, "log3.txt")));
 
-        menu.addCommand(new RunExampleCommand("4", "Run file operations example", makeController(Examples.ex4(), "log4.txt")));
-        menu.addCommand(new RunExampleCommand("5", "Run relational expression example", makeController(Examples.ex5(), "log5.txt")));
+        menu.addCommand(new RunExampleCommand("4", Examples.EX4.toString(), makeController(Examples.EX4, "log4.txt")));
+        menu.addCommand(new RunExampleCommand("5", Examples.ex5().toString(), makeController(Examples.ex5(), "log5.txt")));
 
-        menu.addCommand(new RunExampleCommand("6", "Run heap allocation example", makeController(Examples.ex6(), "log6.txt")));
-        menu.addCommand(new RunExampleCommand("7", "Run heap reading example", makeController(Examples.ex7(), "log7.txt")));
-        menu.addCommand(new RunExampleCommand("8", "Run heap writing example", makeController(Examples.ex8(), "log8.txt")));
-        menu.addCommand(new RunExampleCommand("9", "Run safe garbage collector example", makeController(Examples.ex9(), "log9.txt")));
-        menu.addCommand(new RunExampleCommand("10", "Run while statement example", makeController(Examples.ex10(), "log10.txt")));
-
+        menu.addCommand(new RunExampleCommand("6", Examples.ex6().toString(), makeController(Examples.ex6(), "log6.txt")));
+        menu.addCommand(new RunExampleCommand("7", Examples.ex7().toString(), makeController(Examples.ex7(), "log7.txt")));
+        menu.addCommand(new RunExampleCommand("8", Examples.ex8().toString(), makeController(Examples.ex8(), "log8.txt")));
+        menu.addCommand(new RunExampleCommand("9", Examples.ex9().toString(), makeController(Examples.ex9(), "log9.txt")));
+        menu.addCommand(new RunExampleCommand("10", Examples.ex10().toString(), makeController(Examples.ex10(), "log10.txt")));
         menu.show();
     }
 }

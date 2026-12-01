@@ -31,7 +31,7 @@ public record NewStmt (String varName, IExp exp) implements IStmt {
 
         int newAddress = heap.allocate(evaluated);
         symTable.update(varName, new RefValue(newAddress, locationType));
-        return null;
+        return state;
     }
 
     @Override

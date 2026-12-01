@@ -36,8 +36,8 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
             String line = reader.readLine();
 
             int number = 0;
-            if (line != null && !line.trim().isEmpty()) {
-                number = Integer.parseInt(line.trim());
+            if (line != null) {
+                number = Integer.parseInt(line.strip());
             }
 
             symTable.update(varName, new IntValue(number));

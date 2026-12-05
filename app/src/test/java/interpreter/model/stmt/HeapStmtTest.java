@@ -34,7 +34,7 @@ class HeapStmtTest {
         new VarDeclStmt("v", new RefType(new IntType())).execute(state);
     }
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState prg = PrgState.of(program);
         Repository repo = new Repository(prg, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -123,14 +123,14 @@ class HeapStmtTest {
     //WHILE
 
     @Test
-    void whileRunsZeroTimes() throws MyException {
+    void whileRunsZeroTimes() throws Exception {
         PrgState result = run(countDownFrom(0));
         assertEquals("[]", result.getOut().toString());
         assertEquals(new IntValue(0), result.getSymTable().lookup("v"));
     }
 
     @Test
-    void whileRunsOneTime() throws MyException {
+    void whileRunsOneTime() throws Exception {
         PrgState result = run(countDownFrom(1));
         assertEquals("[1]", result.getOut().toString());
         assertEquals(new IntValue(0), result.getSymTable().lookup("v"));

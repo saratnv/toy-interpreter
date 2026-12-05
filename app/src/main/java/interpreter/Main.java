@@ -32,6 +32,7 @@ public class Main {
         menu.addCommand(new RunExampleCommand("8", Examples.ex8().toString(), makeController(Examples.ex8(), "log8.txt")));
         menu.addCommand(new RunExampleCommand("9", Examples.ex9().toString(), makeController(Examples.ex9(), "log9.txt")));
         menu.addCommand(new RunExampleCommand("10", Examples.ex10().toString(), makeController(Examples.ex10(), "log10.txt")));
+        menu.addCommand(new RunExampleCommand("11", Examples.ex11().toString(), makeController(Examples.ex11(), "log11.txt")));
         menu.show();
     }
 }

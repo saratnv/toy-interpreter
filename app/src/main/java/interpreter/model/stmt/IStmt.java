@@ -4,7 +4,6 @@ import interpreter.model.PrgState;
 import java.util.Optional;
 import interpreter.exceptions.TypeCheckException;
 import interpreter.model.adt.IDictionary;
-import interpreter.model.adt.MyDictionary;
 import interpreter.model.type.IType;
 
 public interface IStmt {

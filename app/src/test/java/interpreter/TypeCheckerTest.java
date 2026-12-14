@@ -12,6 +12,7 @@ import interpreter.model.type.RefType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
+import interpreter.model.stmt.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -85,6 +86,53 @@ class TypeCheckerTest {
         env.put("v", new IntType());
         IExp exp = new ReadHeapExp(new VarExp("v"));
         assertThrows(TypeCheckException.class, () -> exp.typecheck(env));
+    }
+
+    @Test
+    void aDeclarationAddsTheVariable() throws MyException{
+        var env = new VarDeclStmt("v", new IntType()).typecheck(emptyEnv());
+        assertEquals(new IntType(), env.lookup("v"));
+    }
+
+    @Test
+    void aSecondDeclarationIsRejected(){
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()), new VarDeclStmt("v", new BoolType()));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void anAssignmentOfTheRightTypeIsAccepted() throws MyException{
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()), new AssignStmt("v", ONE));
+        var env = program.typecheck(emptyEnv());
+        assertEquals(new IntType(), env.lookup("v"));
+    }
+
+    @Test
+    void assignmentOfTheWrongTypeIsRejected() {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new AssignStmt("v", new ValueExp(new BoolValue(true))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void anAssignmentToAnUndeclaredVariableIsRejected() {
+        IStmt program = new AssignStmt("x", ONE);
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void printAndNopKeepTheEnvironment() throws MyException {
+        var env = emptyEnv();
+        env.put("v", new IntType());
+        IStmt program = new CompStmt(new PrintStmt(new VarExp("v")), new NopStmt());
+        assertSame(env, program.typecheck(env));
+    }
+
+
+    @Test
+    void printOfAnIllTypedExpressionIsRejected() {
+        IStmt program = new PrintStmt(new ArithExp(ArithOp.ADD, TRUE, ONE));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
     }
 
 }

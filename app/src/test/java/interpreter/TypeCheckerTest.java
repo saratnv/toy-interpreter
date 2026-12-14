@@ -135,4 +135,86 @@ class TypeCheckerTest {
         assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
     }
 
+    // if, while, fork
+
+    @Test
+    void anIfWithABooleanConditionIsAccepted() throws MyException {
+        IStmt program = new CompStmt(new VarDeclStmt("c", new BoolType()),
+                new IfStmt(new VarExp("c"), new PrintStmt(new VarExp("c")), new NopStmt()));
+        program.typecheck(emptyEnv());
+    }
+
+    @Test
+    void anIfWithANonBooleanConditionIsRejected() {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new IfStmt(new VarExp("v"), new NopStmt(), new NopStmt()));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void aVariableDeclaredInABranchIsUnknownAfterTheIf() {
+        IStmt program = new CompStmt(new VarDeclStmt("c", new BoolType()),
+                new CompStmt(new IfStmt(new VarExp("c"),
+                        new VarDeclStmt("x", new IntType()),
+                        new VarDeclStmt("x", new IntType())),
+                        new PrintStmt(new VarExp("x"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void anErrorInABranchThatIsNeverExecutedIsFound() {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new IfStmt(new RelationalExp(RelOp.LT, new VarExp("v"),
+                        new ValueExp(new IntValue(1))),
+                        new PrintStmt(new VarExp("v")),
+                        new PrintStmt(new ArithExp(ArithOp.ADD,
+                                new ValueExp(new BoolValue(true)),
+                                new ValueExp(new IntValue(1))))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void aWhileWithABooleanConditionIsAccepted() throws MyException {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new WhileStmt(new RelationalExp(RelOp.GT, new VarExp("v"), ONE),
+                        new AssignStmt("v", new ArithExp(ArithOp.SUB, new VarExp("v"), ONE))));
+        program.typecheck(emptyEnv());
+    }
+
+    @Test
+    void aWhileWithANonBooleanConditionIsRejected() {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new WhileStmt(new VarExp("v"), new PrintStmt(new VarExp("v"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void aVariableDeclaredInAWhileBodyIsUnknownAfterIt() {
+        IStmt program = new CompStmt(new VarDeclStmt("c", new BoolType()),
+                new CompStmt(new WhileStmt(new VarExp("c"), new VarDeclStmt("x", new IntType())),
+                        new PrintStmt(new VarExp("x"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void aWellTypedForkIsAccepted() throws MyException {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new ForkStmt(new AssignStmt("v", ONE)));
+        program.typecheck(emptyEnv());
+    }
+
+    @Test
+    void anErrorInAForkedStatementIsFound() {
+        IStmt program = new ForkStmt(new PrintStmt(new ArithExp(ArithOp.ADD, TRUE, ONE)));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void aVariableDeclaredInForkIsUnknownAfterIt() {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new CompStmt(new ForkStmt(new VarDeclStmt("w", new IntType())),
+                        new PrintStmt(new VarExp("w"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
 }

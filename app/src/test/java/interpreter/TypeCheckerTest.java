@@ -13,17 +13,21 @@ import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 import interpreter.model.stmt.*;
+import interpreter.model.type.StringType;
+import interpreter.model.value.StringValue;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TypeCheckerTest {
-    private static IDictionary<String, IType> emptyEnv() { return new MyDictionary<>(); }
+    private static IDictionary<String, IType> emptyEnv() {
+        return new MyDictionary<>();
+    }
 
     private static final IExp ONE = new ValueExp(new IntValue(1));
     private static final IExp TRUE = new ValueExp(new BoolValue(true));
 
     @Test
-    void aValueHasTheTypeOfItsValue() throws MyException{
+    void aValueHasTheTypeOfItsValue() throws MyException {
         assertEquals(new IntType(), ONE.typecheck(emptyEnv()));
         assertEquals(new BoolType(), TRUE.typecheck(emptyEnv()));
     }
@@ -89,19 +93,19 @@ class TypeCheckerTest {
     }
 
     @Test
-    void aDeclarationAddsTheVariable() throws MyException{
+    void aDeclarationAddsTheVariable() throws MyException {
         var env = new VarDeclStmt("v", new IntType()).typecheck(emptyEnv());
         assertEquals(new IntType(), env.lookup("v"));
     }
 
     @Test
-    void aSecondDeclarationIsRejected(){
+    void aSecondDeclarationIsRejected() {
         IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()), new VarDeclStmt("v", new BoolType()));
         assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
     }
 
     @Test
-    void anAssignmentOfTheRightTypeIsAccepted() throws MyException{
+    void anAssignmentOfTheRightTypeIsAccepted() throws MyException {
         IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()), new AssignStmt("v", ONE));
         var env = program.typecheck(emptyEnv());
         assertEquals(new IntType(), env.lookup("v"));
@@ -217,4 +221,67 @@ class TypeCheckerTest {
         assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
     }
 
+    //heap and file statements
+    @Test
+    void aNewOfTheRightTypeIsAccepted() throws MyException {
+        IStmt program = new CompStmt(new VarDeclStmt("a", new RefType(new IntType())), new NewStmt("a", ONE));
+        program.typecheck(emptyEnv());
+    }
+
+    @Test
+    void newWithTheWrongTypeIsRejected() {
+        IStmt program = new CompStmt(new VarDeclStmt("a", new RefType(new IntType())), new NewStmt("a", TRUE));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void aWriteHeapOfTheRightTypeIsAccepted() throws MyException {
+        IStmt program = new CompStmt(new VarDeclStmt("a", new RefType(new IntType())), new WriteHeapStmt("a", ONE));
+        program.typecheck(emptyEnv());
+    }
+
+    @Test
+    void aWriteHeapOfTheWrongTypeIsRejected() throws MyException {
+        IStmt program = new CompStmt(new VarDeclStmt("a", new RefType(new IntType())), new WriteHeapStmt("a", TRUE));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void wellTypedFileStatementsAreAccepted() throws MyException {
+        var env = emptyEnv();
+        env.put("f", new StringType());
+        env.put("c", new IntType());
+        IStmt program = new CompStmt(new OpenRFileStmt(new VarExp("f")),
+                new CompStmt(new ReadFileStmt(new VarExp("f"), "c"),
+                        new CloseRFileStmt(new VarExp("f"))));
+        program.typecheck(env);
+    }
+
+    @Test
+    void openRFileOfANonStringIsRejected() {
+        IStmt program = new OpenRFileStmt(ONE);
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    @Test
+    void readFileIntoANonIntVariableIsRejected() {
+        var env = emptyEnv();
+        env.put("c", new BoolType());
+        IStmt program = new ReadFileStmt(new ValueExp(new StringValue("test.in")), "c");
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void readFileFromANonStringIsRejected() {
+        var env = emptyEnv();
+        env.put("c", new IntType());
+        IStmt program = new ReadFileStmt(ONE, "c");
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void closeRFileOfANonStringIsRejected() {
+        IStmt program = new CloseRFileStmt(ONE);
+        assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
 }

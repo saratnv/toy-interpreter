@@ -193,4 +193,27 @@ public class Examples {
         );
     }
 
+    // Ex12: ill-typed – rejected by the type checker
+    // int v; v = true
+    public static IStmt ex12() {
+        return seq(
+                new VarDeclStmt("v", new IntType()),
+                new AssignStmt("v", new ValueExp(new BoolValue(true)))
+        );
+    }
+
+    // Ex13: ill-typed – rejected although the else branch would never be executed
+    // int v; (if (v < 1) then print(v) else print(true + 1))
+    public static IStmt ex13() {
+        return seq(
+                new VarDeclStmt("v", new IntType()),
+                new IfStmt(
+                        new RelationalExp(RelOp.LT, new VarExp("v"), new ValueExp(new IntValue(1))),
+                        new PrintStmt(new VarExp("v")),
+                        new PrintStmt(new ArithExp(ArithOp.ADD,
+                                new ValueExp(new BoolValue(true)),
+                                new ValueExp(new IntValue(1)))))
+        );
+    }
+
 }

@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import interpreter.model.stmt.*;
 import interpreter.model.type.StringType;
 import interpreter.model.value.StringValue;
+import interpreter.view.Examples;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -283,5 +285,21 @@ class TypeCheckerTest {
     void closeRFileOfANonStringIsRejected() {
         IStmt program = new CloseRFileStmt(ONE);
         assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+    }
+
+    //the examples
+    @Test
+    void allExamplesAreWellTyped() throws MyException {
+        var programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3, Examples.EX4,
+                Examples.ex5(), Examples.ex6(), Examples.ex7(), Examples.ex8(), Examples.ex9(),
+                Examples.ex10(), Examples.ex11());
+        for (IStmt program : programs)
+            program.typecheck(emptyEnv());
+    }
+
+    @Test
+    void allIllTypedExamplesAreRejected() {
+        for (IStmt program : List.of(Examples.ex12(),Examples.ex13() ))
+            assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
     }
 }

@@ -291,15 +291,15 @@ class TypeCheckerTest {
     @Test
     void allExamplesAreWellTyped() throws MyException {
         var programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3, Examples.EX4,
-                Examples.ex5(), Examples.ex6(), Examples.ex7(), Examples.ex8(), Examples.ex9(),
-                Examples.ex10(), Examples.ex11());
+                Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9,
+                Examples.EX10, Examples.EX11);
         for (IStmt program : programs)
             program.typecheck(emptyEnv());
     }
 
     @Test
     void allIllTypedExamplesAreRejected() {
-        for (IStmt program : List.of(Examples.ex12(),Examples.ex13() ))
+        for (IStmt program : List.of(Examples.EX12,Examples.EX13 ))
             assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
     }
 }

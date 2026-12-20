@@ -18,8 +18,8 @@ public class Main {
         menu.addCommand(new ExitCommand("0", "exit"));
 
         List<IStmt> programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3, Examples.EX4,
-                Examples.ex5(), Examples.ex6(), Examples.ex7(), Examples.ex8(), Examples.ex9(),
-                Examples.ex10(), Examples.ex11(), Examples.ex12(), Examples.ex13());
+                Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9,
+                Examples.EX10, Examples.EX11, Examples.EX12 ,Examples.EX13);
         for(int i=0; i < programs.size(); i++){
             IStmt program = programs.get(i);
             try{

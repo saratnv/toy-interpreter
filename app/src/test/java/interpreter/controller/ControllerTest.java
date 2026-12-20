@@ -97,13 +97,13 @@ public class ControllerTest {
 
     @Test
     void example5PrintsFive() throws Exception {
-        PrgState state = run(Examples.ex5());
+        PrgState state = run(Examples.EX5);
         assertEquals("[5]", state.getOut().toString());
     }
 
     @Test
     void example6AllocatesOnTheHeap() throws Exception {
-        PrgState state = run(Examples.ex6());
+        PrgState state = run(Examples.EX6);
         assertEquals("[(1, int), (2, Ref(int))]", state.getOut().toString());
         assertEquals(new IntValue(20), state.getHeap().getContent().get(1));
         assertEquals(new RefValue(1, new IntType()), state.getHeap().getContent().get(2));
@@ -113,7 +113,7 @@ public class ControllerTest {
 
     @Test
     void example7ReadsFromTheHeap() throws Exception {
-        PrgState state = run(Examples.ex7());
+        PrgState state = run(Examples.EX7);
         assertEquals("[20, 25]", state.getOut().toString());
         assertEquals(new IntValue(20), state.getHeap().get(1));
         assertEquals(new RefValue(1, new IntType()), state.getHeap().get(2));
@@ -123,7 +123,7 @@ public class ControllerTest {
 
     @Test
     void example8WritesToTheHeap() throws Exception {
-        PrgState state = run(Examples.ex8());
+        PrgState state = run(Examples.EX8);
         assertEquals("[20, 35]", state.getOut().toString());
         assertEquals(new IntValue(30), state.getHeap().getContent().get(1));
         assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("v"));
@@ -131,13 +131,13 @@ public class ControllerTest {
 
     @Test
     void example9PrintsTwentyWithTheSafeGarbageCollector() throws Exception {
-        PrgState state = run(Examples.ex9());
+        PrgState state = run(Examples.EX9);
         assertEquals("[20]", state.getOut().toString());
     }
 
     @Test
     void example10RunsTheLoopSeveralTimes() throws Exception {
-        PrgState state = run(Examples.ex10());
+        PrgState state = run(Examples.EX10);
         assertEquals("[4, 3, 2, 1, 0]", state.getOut().toString());
         assertEquals(new IntValue(0), state.getSymTable().lookup("v"));
     }
@@ -155,7 +155,7 @@ public class ControllerTest {
 
     @Test
     void example11GivesTheResultOfBothThreads() throws Exception {
-        PrgState main =  PrgState.of(Examples.ex11());
+        PrgState main =  PrgState.of(Examples.EX11);
         Repository repo = new Repository(main, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
 

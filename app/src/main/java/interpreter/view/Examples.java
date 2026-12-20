@@ -5,6 +5,8 @@ import interpreter.model.stmt.*;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
 
+import java.util.List;
+
 public class Examples {
     private static IStmt seq(IStmt... stmts){
         IStmt res = stmts[stmts.length-1];
@@ -72,32 +74,30 @@ public class Examples {
 
     public static final IStmt EX4 = fileExample("test.in");
 
-    public static IStmt ex5() {
-        // int a; int b; a=5; b=7; if (a<b) then print(a) else print(b)
-        return new CompStmt(
-                new VarDeclStmt("a", new IntType()),
-                new CompStmt(
-                        new VarDeclStmt("b", new IntType()),
-                        new CompStmt(
-                                new AssignStmt("a", new ValueExp(new IntValue(5))),
-                                new CompStmt(
-                                        new AssignStmt("b", new ValueExp(new IntValue(7))),
-                                        new IfStmt(
-                                                new RelationalExp(RelOp.LT, new VarExp("a"), new VarExp("b")),
-                                                new PrintStmt(new VarExp("a")),
-                                                new PrintStmt(new VarExp("b"))
-                                        )
-                                )
-                        )
-                )
-        );
-    }
+    // int a; int b; a=5; b=7; if (a<b) then print(a) else print(b)
+    public static final IStmt EX5 = new CompStmt(
+            new VarDeclStmt("a", new IntType()),
+            new CompStmt(
+                    new VarDeclStmt("b", new IntType()),
+                    new CompStmt(
+                            new AssignStmt("a", new ValueExp(new IntValue(5))),
+                            new CompStmt(
+                                    new AssignStmt("b", new ValueExp(new IntValue(7))),
+                                    new IfStmt(
+                                            new RelationalExp(RelOp.LT, new VarExp("a"), new VarExp("b")),
+                                            new PrintStmt(new VarExp("a")),
+                                            new PrintStmt(new VarExp("b"))
+                                    )
+                            )
+                    )
+            )
+    );
+
 
     // Ex6: Heap Allocation
     // Ref int v; new(v, 20); Ref Ref int a; new(a, v); print(v); print(a)
     // Expected Out: (1, int), (2, Ref(int))
-    public static IStmt ex6() {
-        return seq(
+    public static final IStmt EX6 = seq(
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new NewStmt("v", new ValueExp(new IntValue(20))),
                 new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
@@ -105,13 +105,11 @@ public class Examples {
                 new PrintStmt(new VarExp("v")),
                 new PrintStmt(new VarExp("a"))
         );
-    }
 
     // Ex7: Heap Reading
     // Ref int v; new(v, 20); Ref Ref int a; new(a, v); print(rH(v)); print(rH(rH(a)) + 5)
     // Expected Out: 20, 25
-    public static IStmt ex7() {
-        return seq(
+    public static final IStmt EX7 = seq(
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new NewStmt("v", new ValueExp(new IntValue(20))),
                 new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
@@ -123,13 +121,11 @@ public class Examples {
         );
 
 
-    }
 
     // Ex8: Heap Writing
     // Ref int v; new(v, 20); print(rH(v)); wH(v, 30); print(rH(v) + 5)
     // Expected Out: 20, 35
-    public static IStmt ex8() {
-        return seq(
+    public static final IStmt EX8 = seq(
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new NewStmt("v", new ValueExp(new IntValue(20))),
                 new PrintStmt(new ReadHeapExp(new VarExp("v"))),
@@ -138,13 +134,11 @@ public class Examples {
                         new ReadHeapExp(new VarExp("v")),
                         new ValueExp(new IntValue(5))))
         );
-    }
 
     // Ex9: Safe Garbage Collector (nested reference must keep address 1 alive!)
     // Ref int v; new(v, 20); Ref Ref int a; new(a, v); new(v, 30); print(rH(rH(a)))
     // Expected Out: 20
-    public static IStmt ex9() {
-        return seq(
+    public static final IStmt EX9 = seq(
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new NewStmt("v", new ValueExp(new IntValue(20))),
                 new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
@@ -152,13 +146,11 @@ public class Examples {
                 new NewStmt("v", new ValueExp(new IntValue(30))),
                 new PrintStmt(new ReadHeapExp(new ReadHeapExp(new VarExp("a"))))
         );
-    }
 
     // Ex10: While Statement
     // int v; v = 4; (while (v > 0) print(v); v = v - 1); print(v)
     // Expected Out: 4, 3, 2, 1, 0
-    public static IStmt ex10() {
-        return seq(
+    public static final IStmt EX10 = seq(
                 new VarDeclStmt("v", new IntType()),
                 new AssignStmt("v", new ValueExp(new IntValue(4))),
                 new WhileStmt(
@@ -170,14 +162,12 @@ public class Examples {
                 ),
                 new PrintStmt(new VarExp("v"))
         );
-    }
 
     // Ex11: Fork
     // int v; Ref int a; v = 10; new(a, 22);
     // fork(wH(a, 30); v = 32; print(v); print(rH(a))); print(v); print(rH(a))
     // Expected Out: 10, 30, 32, 30
-    public static IStmt ex11() {
-        return seq(
+    public static final IStmt EX11 = seq(
                 new VarDeclStmt("v", new IntType()),
                 new VarDeclStmt("a", new RefType(new IntType())),
                 new AssignStmt("v", new ValueExp(new IntValue(10))),
@@ -191,21 +181,19 @@ public class Examples {
                 new PrintStmt(new VarExp("v")),
                 new PrintStmt(new ReadHeapExp(new VarExp("a")))
         );
-    }
+
 
     // Ex12: ill-typed – rejected by the type checker
     // int v; v = true
-    public static IStmt ex12() {
-        return seq(
+    public static final IStmt EX12 =  seq(
                 new VarDeclStmt("v", new IntType()),
                 new AssignStmt("v", new ValueExp(new BoolValue(true)))
         );
-    }
+
 
     // Ex13: ill-typed – rejected although the else branch would never be executed
     // int v; (if (v < 1) then print(v) else print(true + 1))
-    public static IStmt ex13() {
-        return seq(
+    public static final IStmt EX13 =  seq(
                 new VarDeclStmt("v", new IntType()),
                 new IfStmt(
                         new RelationalExp(RelOp.LT, new VarExp("v"), new ValueExp(new IntValue(1))),
@@ -214,6 +202,11 @@ public class Examples {
                                 new ValueExp(new BoolValue(true)),
                                 new ValueExp(new IntValue(1)))))
         );
+
+
+    public static List<IStmt> all() {
+        return List.of(EX1, EX2, EX3, EX4, EX5, EX6, EX7, EX8, EX9, EX10, EX11,
+                EX12, EX13);
     }
 
 }

@@ -2,8 +2,8 @@ package interpreter.view.gui;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
 
@@ -11,7 +11,8 @@ import java.io.IOException;
 public class InterpreterApp extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        stage.setScene(new Scene(new VBox(), 760, 420)); //empty window for step 1
+        var loader = new FXMLLoader(InterpreterApp.class.getResource("select-program.fxml"));
+        stage.setScene(new Scene(loader.load()));
         stage.setTitle("Toy interpreter - select a program");
         stage.show();
     }

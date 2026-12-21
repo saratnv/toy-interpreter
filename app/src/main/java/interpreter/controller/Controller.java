@@ -9,11 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import static interpreter.controller.GarbageCollector.getAddrFromSymTable;
@@ -72,6 +68,39 @@ public class Controller {
             }
         } finally {
             executor.shutdownNow();
+        }
+    }
+
+    public boolean runOneRound() throws MyException, InterruptedException {
+        if (executor == null)
+            executor = Executors.newFixedThreadPool(2); //created at the first round
+        List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
+        if (prgList.isEmpty()){
+            shutdown();
+            return false;
+        }
+        try{
+            collectGarbage(prgList);
+            oneStepForAllPrg(prgList);
+            return true;
+        } catch (MyException | InterruptedException e) {
+            shutdown();
+            throw e;
+        }
+    }
+
+    public boolean isFinished() {
+        return removeCompletedPrg(repo.getPrgList()).isEmpty();
+    }
+
+    public List<PrgState> getPrgList() {
+        return repo.getPrgList();
+    }
+
+    public void shutdown() {
+        if (executor != null){
+            executor.shutdownNow();
+            executor = null;
         }
     }
 

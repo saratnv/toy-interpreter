@@ -19,10 +19,15 @@ public class Controller {
     private final IRepository repo;
     private final boolean displayFlag;
     private ExecutorService executor;
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
 
     public Controller(IRepository repo, boolean displayFlag) {
         this.repo = repo;
         this.displayFlag = displayFlag;
+    }
+
+    public void addChangeListener(Runnable listener){
+        listeners.add(listener);
     }
 
     List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
@@ -55,6 +60,7 @@ public class Controller {
             display(prg);
         }
         repo.setPrgList(prgList);
+        listeners.forEach(Runnable::run);
     }
 
     public void allStep() throws MyException, InterruptedException {

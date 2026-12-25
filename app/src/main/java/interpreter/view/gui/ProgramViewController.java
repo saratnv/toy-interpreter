@@ -44,8 +44,8 @@ public class ProgramViewController {
     }
 
     public void setController(Controller controller) {
-
         this.controller = controller;
+        controller.addChangeListener(this::refresh);
         refresh();
     }
 
@@ -59,7 +59,6 @@ public class ProgramViewController {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        refresh();
         if (controller.isFinished() && !runButton.isDisabled()) {
             runButton.setDisable(true);
             controller.shutdown();

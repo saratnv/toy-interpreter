@@ -37,7 +37,7 @@ public class SelectProgramController {
         try{
             program.typecheck(new MyDictionary<>());
             var repo = new Repository(PrgState.of(program), "log" + number + ".txt");
-            openProgramWindow(new Controller(repo, true), "Example" + number);
+            openProgramWindow(new Controller(repo, true), "Example " + number);
         } catch (MyException e) {
             new Alert(Alert.AlertType.ERROR,
                     "The program is not well typed:\n" + e.getMessage()).showAndWait();

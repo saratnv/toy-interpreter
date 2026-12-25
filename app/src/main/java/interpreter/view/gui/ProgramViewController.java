@@ -10,6 +10,9 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import interpreter.model.PrgState;
+import java.util.Collection;
+import java.util.List;
 
 import java.util.Map;
 
@@ -34,13 +37,59 @@ public class ProgramViewController {
         heapAddress.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getKey()));
         heapValue.setCellValueFactory(c ->
                 new ReadOnlyStringWrapper(c.getValue().getValue().toString()));
+        // a new id is selected -> show the SymTable and the ExeStack of that thread
+        prgStateIds.getSelectionModel().selectedItemProperty().subscribe(this::showState);
     }
 
     public void setController(Controller controller) {
+
         this.controller = controller;
+        refresh();
     }
 
     @FXML
     private void handleRunOneStep() {
+    }
+
+    private void refresh(){
+        List<PrgState> states = controller.getPrgList();
+        stateCount.setText(String.valueOf(states.size()));
+
+        Integer selected = prgStateIds.getSelectionModel().getSelectedItem();
+        prgStateIds.getItems().setAll(states.stream().map(PrgState::getId).toList());
+
+        if (!states.isEmpty()) {
+            PrgState any = states.getFirst(); //heap , out and filetable are shared
+            heap.getItems().setAll(any.getHeap().getContent().entrySet());
+            out.getItems().setAll(strings(any.getOut().toList()));
+            fileTable.getItems().setAll(strings(any.getFileTable().toMap().keySet()));
+        }
+
+        if (selected !=null && prgStateIds.getItems().contains(selected))
+            prgStateIds.getSelectionModel().select(selected);
+        else
+            prgStateIds.getSelectionModel().selectFirst();
+
+        //the same id stays selected -> no selection event, sow new state here
+
+        showState(prgStateIds.getSelectionModel().getSelectedItem());
+
+    }
+
+    private void showState(Integer id) {
+        symTable.getItems().clear();
+        exeStack.getItems().clear();
+        if (id == null) return; //nothing selected
+        controller.getPrgList().stream()
+                .filter(p -> p.getId() == id)
+                .findFirst()
+                .ifPresent(p -> {
+                    symTable.getItems().setAll(p.getSymTable().toMap().entrySet());
+                    exeStack.getItems().setAll(strings(p.getExeStack().toList()));
+                });
+    }
+
+    private static List<String> strings(Collection<?> values) {
+        return values.stream().map(Object::toString).toList();
     }
 }

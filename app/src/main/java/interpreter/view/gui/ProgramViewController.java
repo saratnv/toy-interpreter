@@ -13,6 +13,8 @@ import javafx.scene.control.TextField;
 import interpreter.model.PrgState;
 import java.util.Collection;
 import java.util.List;
+import interpreter.exceptions.MyException;
+import javafx.scene.control.Alert;
 
 import java.util.Map;
 
@@ -49,6 +51,20 @@ public class ProgramViewController {
 
     @FXML
     private void handleRunOneStep() {
+        try{
+            controller.runOneRound();
+        } catch (MyException e) {
+            runButton.setDisable(true);
+            new Alert(Alert.AlertType.ERROR, "Execution error: " + e.getMessage()).showAndWait();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        refresh();
+        if (controller.isFinished() && !runButton.isDisabled()) {
+            runButton.setDisable(true);
+            controller.shutdown();
+            new Alert(Alert.AlertType.INFORMATION, "The program has finished.").showAndWait();
+        }
     }
 
     private void refresh(){
